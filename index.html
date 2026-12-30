@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Role Lens • Technical sourcing</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e31;--sub:#506567;--teal:#086858;--line:#d8e1dd;--paper:#f4f6f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,header,footer{width:min(1140px,92%);margin:auto}
+header,footer,.row,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:750;letter-spacing:-1px}
+small,footer,p{color:var(--sub);font-size:14px}
+small{display:flex;gap:7px;align-items:center;font-size:13px}
+h1{font:normal clamp(36px,4.2vw,56px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:38px 0 10px}
+.intro{font-size:16px;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
+section{border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(16px,2.1vw,28px);min-width:0}
+h2,h3,p{margin:0}
+h2{font-size:21px;letter-spacing:-.6px;line-height:1.25}
+h3,label{font-weight:650;font-size:15px}
+.eyebrow{color:var(--teal);font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.5px;margin:0 0 9px}
+textarea,select,button,input{font:inherit;color:inherit;border:1px solid #c9d6d1;border-radius:9px;background:white}
+textarea{margin:14px 0 6px;padding:14px;width:100%;resize:vertical;min-height:145px;line-height:1.6;display:block}
+button,select{cursor:pointer;font-weight:600;font-size:14px;padding:9px 13px}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#ecf8f3;color:var(--teal)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #cc8505;outline-offset:3px}
+.text{padding:5px;border:none;color:var(--teal)}
+.rule{height:1px;background:var(--line);margin:19px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.chips button{font-size:14px;border-radius:24px;padding:6px 12px}
+.chips [aria-pressed=true]{background:#def4e9;color:#095c4f;border-color:#a4d5c3}
+.chips [aria-pressed=true]::before{content:'✓ ';font-weight:750}
+.chips [aria-pressed=false]::before{content:'+ '}
+#custom{display:flex;gap:8px}
+#term{padding:9px 12px;min-width:0;flex:1}
+#query{background:#153437;color:#e1f7ee;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;padding:18px;font:15px/1.7 ui-monospace,monospace;margin:17px 0 10px;max-height:280px;overflow:auto}
+#query b{color:#bbec8c;font-weight:600}
+.primary{color:white;background:var(--teal);border-color:var(--teal)}
+ol{padding:0;list-style:none;counter-reset:prompts;margin:0}
+li{padding:13px 0 13px 34px;position:relative;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+li::before{position:absolute;left:0;counter-increment:prompts;content:counter(prompts,decimal-leading-zero);font:13px monospace;color:var(--teal);top:17px}
+li:last-child{border:none;padding-bottom:0}
+footer{margin:22px auto 40px;font-size:13px}
+#status{font-size:14px;color:var(--teal)}
+@media(max-width:840px){.grid{grid-template-columns:1fr}h1{margin-top:26px}header{padding:15px 0}.intro{margin-bottom:20px}}
+@media(max-width:500px){select{width:100%}input,select{font-size:16px}.brand{font-size:19px}small{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#086858"/><g stroke="#c6f19e" stroke-width="2.5" fill="none"><circle cx="15" cy="15" r="8"/><path d="M21 21l8 8M11 15h8m-4-4v8"/></g></svg>Role Lens</div>
+<small><svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="7" width="12" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>Runs in your browser</small>
+</header>
+<main>
+<h1>Build a technical search brief</h1>
+<p class="intro">Paste a job description, choose the essential skills and take your search to a sourcing platform.</p>
+<div class="grid">
+<section>
+<div class="eyebrow">01 / ROLE</div>
+<div class="row"><h2><label style="font:inherit" for="jd">Job description</label></h2>
+<select id="sample" aria-label="Load example description">
+<option value="">Choose an example</option>
+<option value="cpp">Low-latency C++</option>
+<option value="quant">Quant research</option>
+<option value="fpga">FPGA engineering</option>
+</select></div>
+<textarea id="jd" rows="6" maxlength="30000" autocomplete="off" placeholder="Paste a job description here. Leave out names and contact details."></textarea>
+<div class="row"><p id="count" aria-live="polite"></p><button class="text" id="clear">Clear all</button></div>
+<div class="rule"></div>
+<div class="row"><h3>Essential skills</h3><button class="text" id="toggle">Deselect all</button></div>
+<p>Remove optional or negated terms to broaden your search.</p>
+<div class="chips" id="chips" aria-label="Include skills in your search"></div>
+<form id="custom"><input id="term" aria-label="Custom skill" maxlength="50" placeholder="Add a skill, e.g. Rust" required><button>Add skill</button></form>
+</section>
+<section>
+<div class="eyebrow">02 / SOURCING</div>
+<div class="row"><h2>Boolean search</h2><button id="copy" class="primary">Copy search</button></div>
+<div id="query" role="region" aria-label="Generated search"></div>
+<p>Each group covers related spellings. Check the syntax on your sourcing platform.</p>
+<div class="rule"></div>
+<div class="row"><h2>Screening questions</h2><button id="save">Save brief ↓</button></div>
+<div id="status" role="status"></div>
+<ol id="questions"></ol>
+</section>
+</div>
+</main>
+<footer><span>Role Lens · v0.1.0</span><span>Review each keyword with the hiring manager before sourcing.</span></footer>
+<script id="engine">
+'use strict';
+// The first spelling is the display name. Keep aliases specific enough for sourcing.
+const skills = [
+  [['C++','C++17','C++20','C++23','CPP'], 'Which C++ feature helped you solve a performance problem, and how did you measure the change?'],
+  [['Low latency','Low-latency'], 'Tell me about a latency spike you investigated. What did the measurements reveal?'],
+  [['Linux'], 'Which Linux tools have you used to isolate a production performance issue?'],
+  [['Market data','Market-data'], 'How did your system handle missing or out-of-order market data updates?'],
+  [['Order book','Orderbook'], 'How did you keep an order book consistent during a burst of updates?'],
+  [['Multithreading','Multi-threading','Multithreaded'], 'Describe a concurrency bug you reproduced and fixed. How did you verify the fix?'],
+  [['Networking','Computer networks'], 'How did you tell a network bottleneck from an application bottleneck?'],
+  [['Python'], 'Walk me through a Python workflow you made faster or easier to reproduce.'],
+  [['SQL'], 'How did you validate a query involving time-stamped data from multiple tables?'],
+  [['Backtesting','Backtest'], 'How did you avoid using future information in a backtest?'],
+  [['Time series','Time-series'], 'How did you split time series data for training and validation?'],
+  [['Statistics','Statistical analysis'], 'How did you check whether a research result was robust to a change in assumptions?'],
+  [['Machine learning','ML'], 'What baseline did you use to judge whether your model added value?'],
+  [['FPGA','FPGAs'], 'What resource or timing constraint shaped your FPGA design?'],
+  [['SystemVerilog','System Verilog'], 'What did your SystemVerilog testbench catch before deployment?'],
+  [['Verilog'], 'Describe a Verilog simulation that differed from hardware behaviour. What caused it?'],
+  [['VHDL'], 'How did you verify a VHDL module before integration?'],
+  [['Timing closure'], 'What was the most difficult timing path you closed, and what did you change?'],
+  [['Ethernet'], 'How did you validate your Ethernet interface under load?'],
+  [['Kubernetes','K8s'], 'What signals did you use to troubleshoot a failed Kubernetes rollout?'],
+  [['AWS','Amazon Web Services'], 'Which AWS design decision had the biggest effect on reliability or cost?'],
+  [['Kafka','Apache Kafka'], 'How did you detect and address a Kafka consumer falling behind?'],
+  [['Terraform'], 'How did you handle an unexpected difference between Terraform state and production?'],
+  [['kdb+','kdb'], 'How did your choice of table layout affect kdb+ query performance?']
+].map(([terms,question])=>({name:terms[0],terms,question}));
+
+const samples = {
+  cpp:'Build low-latency C++20 services on Linux for a trading team. Process real-time market data and investigate performance regressions. Experience with multithreading is helpful but optional.',
+  quant:'Research trading signals in Python. Apply statistics to time series and build a reproducible backtesting workflow. SQL is a plus.',
+  fpga:'Design and test FPGA modules in SystemVerilog for an Ethernet feed handler. Own timing closure and collaborate with the hardware verification team.'
+};
+
+function detect(text) {
+  const lower = text.toLowerCase().replace(/[‐‑‒–—]/g,'-').replace(/\s+/g,' ');
+  // Match literal punctuation in C++ and kdb+. Avoid matching ML inside HTML.
+  const word = c => !!c && /[\p{L}\p{N}_+]/u.test(c);
+  return skills.filter(({terms}) => terms.some(term => {
+    const key = term.toLowerCase();
+    let i = lower.indexOf(key);
+    while (i !== -1) {
+      if (!word(lower[i-1]) && !word(lower[i+key.length])) return true;
+      i = lower.indexOf(key,i+1);
+    }
+    return false;
+  }));
+}
+function customSkill(input) {
+  const name = input.trim().replace(/\s+/g,' ');
+  if (!name || name.length > 50 || /["\\\u0000-\u001f]/.test(name)) return null;
+  return skills.find(s=>s.terms.some(t=>t.toLowerCase()===name.toLowerCase())) ||
+    {name, terms:[name], question:'How did you use '+name+' in a recent project, and what outcome did you measure?'};
+}
+function group(skill) {
+  const terms = skill.terms.map(t=>'"'+t+'"');
+  return terms.length===1 ? terms[0] : '('+terms.join(' OR ')+')';
+}
+function brief(selected) {
+  const query = selected.map(group).join(' AND ');
+  const prompts = selected.map(s=>s.question);
+  return {query, prompts, file:['Role Lens | Search brief', '', query, '', 'Screening questions',
+    ...prompts.map((q,i)=>(i+1)+'. '+q)].join('\n')};
+}
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const jd = byId('jd'), sample = byId('sample'), term = byId('term');
+let manual = [], excluded = new Set(), result;
+function reset(role) {
+  manual = [];
+  excluded.clear();
+  sample.value = role;
+  jd.value = samples[role] || '';
+  term.value = '';
+  term.setCustomValidity('');
+  render();
+}
+function render(focusName) {
+  const found = detect(jd.value);
+  const options = [...found,...manual.filter(m=>!found.some(s=>s.name===m.name))];
+  const selected = options.filter(s=>!excluded.has(s.name));
+  result = brief(selected);
+  byId('status').textContent = '';
+  byId('count').textContent = found.length+' detected · '+selected.length+' selected';
+  byId('toggle').disabled = !options.length;
+  byId('toggle').textContent = selected.length ? 'Deselect all' : 'Select all';
+  byId('toggle').onclick = () => {
+    excluded = new Set(selected.length ? options.map(s=>s.name) : []);
+    render();
+  };
+  const chips = byId('chips');
+  chips.replaceChildren();
+  for (const {name} of options) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(!excluded.has(name)));
+    button.onclick = () => {
+      if (excluded.has(name)) excluded.delete(name);
+      else excluded.add(name);
+      render(name);
+    };
+    chips.append(button);
+    if (name===focusName) button.focus();
+  }
+  const query = byId('query');
+  query.replaceChildren();
+  if (!selected.length) query.textContent = 'Select or add a skill to build your search.';
+  selected.forEach((skill,i)=>{
+    if (i) {
+      const and = document.createElement('b');
+      and.textContent = ' AND ';
+      query.append(and);
+    }
+    query.append(group(skill));
+  });
+  byId('questions').replaceChildren(...result.prompts.map(q=>{
+    const li = document.createElement('li');
+    li.textContent=q;
+    return li;
+  }));
+  byId('copy').disabled = byId('save').disabled = !selected.length;
+}
+sample.onchange = () => reset(sample.value);
+jd.oninput = () => { sample.value=''; render(); };
+byId('clear').onclick = () => { reset(''); jd.focus(); };
+term.oninput = () => term.setCustomValidity('');
+byId('custom').onsubmit = event => {
+  event.preventDefault();
+  const item = customSkill(term.value);
+  if (!item) {
+    term.setCustomValidity('Enter a skill without double quotes or backslashes.');
+    term.reportValidity();
+    return;
+  }
+  const existing = manual.find(m=>m.name.toLowerCase()===item.name.toLowerCase());
+  if (!existing) manual.push(item);
+  excluded.delete((existing || item).name);
+  term.value='';
+  render();
+  term.focus();
+};
+byId('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(result.query);
+    byId('status').textContent='Search copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(byId('query'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    byId('status').textContent='Search selected. Use your device’s Copy command.';
+  }
+};
+byId('save').onclick = () => {
+  const url = URL.createObjectURL(new Blob([result.file],{type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'search-brief.txt';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+reset('cpp');
+</script>
+</body>
+</html>
